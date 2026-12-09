@@ -9,8 +9,8 @@ defaults:
   - _self_
 
 wandb:
-  name: dense_panoptic_direct_semantic_batch_proto_scannet_scannetpp
-  tags: [scannet, scannetpp, dense-instance, open-vocabulary, lseg, direct-semantic, batch-instance-prototype, joint3, shared-gs]
+  name: dense_panoptic_lseg_residual_batch_proto_scannet_scannetpp
+  tags: [scannet, scannetpp, dense-instance, open-vocabulary, lseg, gaussian-residual, batch-instance-prototype, joint3, shared-gs]
   mode: online
 
 model:
@@ -43,10 +43,9 @@ model:
     semantic_teacher_python_paths: [/code/Uni3R]
     semantic_teacher_chunk_size: 2
     semantic_teacher_input_size_multiple: 32
-    # LSeg is a frozen online teacher only. The Gaussian DPT head predicts the
-    # complete 64D compact semantic feature without a base-feature shortcut.
-    semantic_prediction_mode: direct
-    semantic_use_gaussian_residual: false
+    # Add a learned Gaussian residual to the compact LSeg features.
+    semantic_prediction_mode: lseg_base
+    semantic_use_gaussian_residual: true
 
     # No boundary head, feature gate, task-specific scale, or task opacity.
     use_boundary_gate: false
@@ -123,8 +122,6 @@ train:
   semantic_supervision_mode: batch_instance_prototype
   semantic_prototype_min_pixels: 16
   weight_boundary: 0.0
-  # Direct semantic features start from random initialization; keep them out of
-  # instance hard-negative weighting in this clean first experiment.
   semantic_hard_negative_weight: 1.0
   semantic_similarity_threshold: 0.5
 
