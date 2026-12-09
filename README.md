@@ -30,7 +30,7 @@ InstanceSplat predicts instance-aware 3D Gaussians from pose-free multi-view ima
   <img src="https://raw.githubusercontent.com/JamChaos/InsSplat/master/assets/readme/teaser.webp" alt="InstanceSplat takes pose-free multi-view images and predicts instance-aware 3D Gaussians for reconstruction and scene understanding." width="85%">
 </p>
 
-## Environment
+## 🛠️ Environment
 
 Follow the installation instructions for AnySplat and IGGT to set up PyTorch, the CUDA rasterizer, and the instance clustering dependencies. Then clone this repository.
 
