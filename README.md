@@ -26,7 +26,9 @@ Official repository for InstanceSplat.
 
 InstanceSplat predicts instance-aware 3D Gaussians from pose-free multi-view images in a single forward pass. It jointly learns reconstruction, cross-view-consistent instance features, and language-aligned semantics, supporting novel-view synthesis, instance segmentation, and open-vocabulary scene understanding without per-scene optimization.
 
-![InstanceSplat takes pose-free multi-view images and predicts instance-aware 3D Gaussians for reconstruction and scene understanding.](https://raw.githubusercontent.com/JamChaos/InsSplat/master/assets/readme/teaser.webp)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/JamChaos/InsSplat/master/assets/readme/teaser.webp" alt="InstanceSplat takes pose-free multi-view images and predicts instance-aware 3D Gaussians for reconstruction and scene understanding." width="85%">
+</p>
 
 ## Environment
 
