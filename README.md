@@ -7,13 +7,11 @@ Minchao Jiang<sup>1,2</sup>, Xiaoxuan Ma<sup>3</sup>, Shunyu Jia<sup>4</sup>, Ha
 <sup>1</sup>Shanghai Jiao Tong University &nbsp;&nbsp; <sup>2</sup>Eastern Institute of Technology, Ningbo<br>
 <sup>3</sup>Carnegie Mellon University &nbsp;&nbsp; <sup>4</sup>Xidian University &nbsp;&nbsp; <sup>5</sup>Peking University
 
-[Paper](https://arxiv.org/abs/2608.07144) · [Project Page](https://jamchaos.github.io/InsSplat/) · [Interactive Demo](https://jamchaos.github.io/InsSplat/#instance-demo-mount) · [BibTeX](#citation)
+[Paper](https://arxiv.org/abs/2608.07144) · [Project Page](https://jamchaos.github.io/InsSplat/) · [Checkpoint](https://huggingface.co/Chaos620/anysplat-experiment-checkpoints) · [Interactive Demo](https://jamchaos.github.io/InsSplat/#instance-demo-mount) · [BibTeX](#citation)
 
 </div>
 
 Official repository for InstanceSplat.
-
-[Hugging Face · Model checkpoints](https://huggingface.co/Chaos620/anysplat-experiment-checkpoints)
 
 ## 📌 TODO
 
