@@ -88,7 +88,7 @@ CUDA_VISIBLE_DEVICES=0,1 torchrun --standalone --nproc-per-node=2 src/main.py \
   checkpointing.load=null wandb.mode=offline
 ```
 
-**ScanNet + ScanNet++ + RE10K.** Use the training YAML for this dataset combination. The original schedule runs to 30,000 steps. The released checkpoint is from step 26,000.
+**ScanNet + ScanNet++ + RE10K.** Use the training YAML for this dataset combination.
 
 ```bash
 export RE10K_ROOT=/path/to/processed_re10k
