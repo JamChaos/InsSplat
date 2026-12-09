@@ -1,0 +1,142 @@
+# @package _global_
+
+defaults:
+  - /dataset@_group_.scannetpp: scannetpp
+  - /dataset@_group_.scannet: scannet
+  - override /model/encoder: anysplat
+  - override /model/encoder/backbone: croco
+  - override /loss: [mse, lpips, depth_consis]
+  - _self_
+
+wandb:
+  name: dense_panoptic_direct_semantic_batch_proto_scannet_scannetpp
+  tags: [scannet, scannetpp, dense-instance, open-vocabulary, lseg, direct-semantic, batch-instance-prototype, joint3, shared-gs]
+  mode: online
+
+model:
+  encoder:
+    gs_params_head_type: dpt_gs
+    pose_free: true
+    intrinsics_embed_loc: encoder
+    intrinsics_embed_type: token
+    pretrained_weights: ''
+    voxel_size: 0.002
+    pred_pose: true
+    anchor_feat_dim: 128
+    gs_prune: false
+    pred_head_type: point
+    freeze_backbone: false
+    freeze_head_type: feature
+    distill: true
+    render_conf: false
+    conf_threshold: 0.1
+    freeze_module: patch_embed
+    voxelize: true
+    intermediate_layer_idx: [4, 11, 17, 23]
+    residual_feat: false
+
+    # Simple three-head shared-Gaussian ablation.
+    use_semantic_head: true
+    semantic_dim: 64
+    semantic_teacher_dim: 512
+    semantic_teacher_checkpoint: /code/Uni3R/checkpoints/pretrained_models/demo_e200.ckpt
+    semantic_teacher_python_paths: [/code/Uni3R]
+    semantic_teacher_chunk_size: 2
+    semantic_teacher_input_size_multiple: 32
+    # LSeg is a frozen online teacher only. The Gaussian DPT head predicts the
+    # complete 64D compact semantic feature without a base-feature shortcut.
+    semantic_prediction_mode: direct
+    semantic_use_gaussian_residual: false
+
+    # No boundary head, feature gate, task-specific scale, or task opacity.
+    use_boundary_gate: false
+    boundary_use_feature_gate: false
+    boundary_use_scale_gate: false
+
+dataset:
+  scannetpp:
+    roots: [/data/JamChaos/Scannetpp/scannetpp_v2_IGGT/processed_scannetpp_v2]
+    input_image_shape: [224, 448]
+    view_sampler:
+      num_context_views: 8
+      num_target_views: 2
+      min_distance_between_context_views: 128
+      max_distance_between_context_views: 512
+      max_img_per_gpu: 8
+    avg_pose: false
+    intr_augment: true
+    normalize_by_pts3d: false
+    rescale_to_1cube: false
+
+  scannet:
+    roots: [/data/JamChaos/Scannetpp/scannet/scannet_processed/scannet_processed]
+    input_image_shape: [224, 448]
+    view_sampler:
+      num_context_views: 8
+      num_target_views: 2
+      min_distance_between_context_views: 128
+      max_distance_between_context_views: 512
+      max_img_per_gpu: 8
+    avg_pose: false
+    intr_augment: true
+    normalize_by_pts3d: false
+    rescale_to_1cube: false
+
+optimizer:
+  lr: 1e-4
+  warm_up_steps: 1000
+  backbone_lr_multiplier: 0.1
+
+data_loader:
+  train:
+    batch_size: 1
+
+trainer:
+  max_steps: 20000
+  limit_train_batches: 250
+  val_check_interval: 1000
+  num_nodes: 1
+  accumulate_grad_batches: 1
+  precision: bf16-mixed
+
+checkpointing:
+  load: null
+  every_n_train_steps: 1000
+  save_weights_only: false
+  save_top_k: 5
+
+train:
+  pose_loss_alpha: 1.0
+  pose_loss_delta: 1.0
+  cxt_depth_weight: 0.0
+  weight_pose: 10.0
+  weight_depth: 1.0
+  weight_normal: 0.0
+  weight_point: 0.0
+  weight_part: 10.0
+  weight_contrastive: 0.01
+  instance_only: false
+
+  weight_semantic: 0.02
+  # Build one equal-view LSeg prototype per (scene, instance_id) inside the
+  # current context batch and supervise object pixels only.
+  semantic_supervision_mode: batch_instance_prototype
+  semantic_prototype_min_pixels: 16
+  weight_boundary: 0.0
+  # Direct semantic features start from random initialization; keep them out of
+  # instance hard-negative weighting in this clean first experiment.
+  semantic_hard_negative_weight: 1.0
+  semantic_similarity_threshold: 0.5
+
+hydra:
+  run:
+    dir: output/exp_${wandb.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+loss:
+  mse:
+    conf: false
+  lpips:
+    conf: false
+  depth_consis:
+    weight: 0.1
+    loss_type: MSE

@@ -1,0 +1,105 @@
+defaults:
+  - backbone: croco
+
+name: anysplat
+
+opacity_mapping:
+  initial: 0.0
+  final: 0.0
+  warm_up: 1
+
+num_monocular_samples: 32
+num_surfaces: 1
+predict_opacity: false
+
+gaussians_per_pixel: 1
+
+gaussian_adapter:
+  gaussian_scale_min: 0.5
+  gaussian_scale_max: 15.0
+  sh_degree: 4
+
+d_feature: 32
+
+visualizer:
+  num_samples: 8
+  min_resolution: 256
+  export_ply: false
+
+apply_bounds_shim: true
+
+gs_params_head_type: dpt_gs
+pose_free: true
+pretrained_weights: ""
+scale_align: false
+
+voxel_size: 0.001
+n_offsets: 2
+anchor_feat_dim: 83 # 32
+add_view: false
+color_attr: 3D # 3D or RGB
+mlp_type: unified
+scaffold: true
+
+# unet3d:
+#   # lifter_params:
+#   #   img_in_dim: 32
+#   #   voxel_out_dim: 32
+#   img_feature_source: dino
+#   in_channels: 83 # 32  keep same as anchor_feat_dim
+#   num_blocks: 2 # 512 -> 128 
+#   f_maps: 83 # 32
+#   # f_maps_2d: 32
+#   neck_dense_type: "UNCHANGED"
+#   neck_bound: 4
+#   use_attention: true
+#   gs_enhanced: "original"
+#   gsplat_upsample: 4
+#   occ_upsample: 1
+#   max_scaling: 10
+#   max_return: 2
+#   feature_pooling_2d: "max"
+#   gs_free_space: "free-1"
+
+# Dense instance embedding dimension from PartHead.
+instance_feature_dim: 8
+
+# --- Uni3R-style open-vocabulary semantic feature ---
+# Frozen LSeg: 512D dense teacher -> 64D Gaussian feature -> render -> 512D.
+use_semantic_head: false
+semantic_dim: 64
+semantic_teacher_dim: 512
+semantic_teacher_checkpoint: /code/Uni3R/checkpoints/pretrained_models/demo_e200.ckpt
+semantic_teacher_class_path: uni3r.lseg.LSegFeatureExtractor
+semantic_teacher_python_paths: [/code/Uni3R]
+semantic_teacher_chunk_size: 2
+semantic_teacher_input_size_multiple: 32
+# lseg_base preserves legacy checkpoints; direct makes LSeg teacher-only and
+# predicts the complete compact feature from the Gaussian DPT head.
+semantic_prediction_mode: lseg_base
+semantic_use_gaussian_residual: false
+
+# --- shared panoptic boundary control ---
+# The predictor is shared, while feature weighting and task-specific scale are
+# independent ablation switches. Opacity is always unchanged.
+use_boundary_gate: false
+# learned: 3x3 CNN + boundary BCE; feature_cosine: fixed local feature distance.
+boundary_score_mode: learned
+boundary_hidden_dim: 32
+boundary_feature_threshold: 0.15
+boundary_feature_temperature: 0.05
+boundary_feature_width: 2
+boundary_use_feature_gate: false
+boundary_gate_min: 0.05
+boundary_instance_power: 2.0
+boundary_semantic_power: 1.0
+boundary_use_scale_gate: false
+boundary_scale_rgb_min: 0.90
+boundary_scale_instance_min: 0.50
+boundary_scale_semantic_min: 0.70
+boundary_scale_rgb_max: 1.00
+boundary_scale_instance_max: 1.25
+boundary_scale_semantic_max: 1.15
+boundary_scale_rgb_power: 1.0
+boundary_scale_instance_power: 2.0
+boundary_scale_semantic_power: 1.0
