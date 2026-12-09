@@ -121,7 +121,7 @@ python src/eval_nvs_ins.py --model /path/to/model \
   --output_path outputs/tracking --no_stu_metrics --no_tea_metrics
 ```
 
-In `outputs/tracking/ins_metrics_summary.json`, read `average` → `output.insfeatures`. **T-mIoU** averages each object's mask IoU over its visible views. **T-SR** counts an object as successfully tracked when its IoU reaches 0.5 in every visible view. Both are reported as fractions. To evaluate the frozen IGGT teacher as well, omit `--no_tea_metrics` and use a model folder that also contains `training.ckpt` and `train_config.yaml`.
+In `outputs/tracking/ins_metrics_summary.json`, read `average` → `output.insfeatures`. **T-mIoU** averages each object's mask IoU over its visible views. **T-SR** counts an object as successfully tracked when its IoU reaches 0.5 in every visible view. Both are reported as fractions.
 
 ## 📧 Contact
 
