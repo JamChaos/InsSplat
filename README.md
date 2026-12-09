@@ -13,6 +13,8 @@ Minchao Jiang<sup>1,2</sup>, Xiaoxuan Ma<sup>3</sup>, Shunyu Jia<sup>4</sup>, Ha
 
 Official repository for InstanceSplat.
 
+[Hugging Face · Model checkpoints](https://huggingface.co/Chaos620/anysplat-experiment-checkpoints)
+
 ## 📌 TODO
 
 - ✅ Release the paper and project page
