@@ -124,7 +124,7 @@ def _cluster_features_to_masks(features: np.ndarray) -> Tuple[List[np.ndarray], 
     # Reshape back to (V, H, W)
     masks_np = all_labels.reshape(v, h, w).astype(np.int32)
 
-    print("正在应用颜色图...")
+    print("Applying the colormap...")
     # Assign colors globally so the same label has the same color across all views
     unique_labels = np.unique(masks_np)
     unique_labels_no_noise = unique_labels[unique_labels != -1]
