@@ -43,7 +43,7 @@ cd InsSplat
 
 For the semantic model, install Uni3R's LSeg dependencies, place the Uni3R checkout at `../Uni3R`, and download its LSeg weights to `../Uni3R/checkpoints/pretrained_models/demo_e200.ckpt`. [Uni3R setup and weights](https://github.com/HorizonRobotics/Uni3R#readme)
 
-## Data
+## 🗂️ Data
 
 | Use | Data | What to prepare |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ For the semantic model, install Uni3R's LSeg dependencies, place the Uni3R check
 
 The ScanNet training loader expects one `scene*` directory per scan with `color/`, `depth/`, `refined_ins_ids/`, and `scene_poses_intrinsics.npz`. The ScanNet++ training root should contain the scene directories and `valid.json`.
 
-## Model weights
+## 📦 Model weights
 
 | Model | Training data | Files |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ The ScanNet training loader expects one `scene*` directory per scan with `color/
 
 For evaluation, pass a local directory containing `config.json` and `model.safetensors` to `--model`, or use a Hugging Face folder URL from the table.
 
-## Training
+## 🏋️ Training
 
 Both models use `src/main.py`. Download the corresponding `train_config.yaml` from the table above. The examples below start a new two-GPU run using that configuration and the pretrained IGGT weights. To resume a run, replace `checkpointing.load=null` with the path to your Lightning checkpoint. [IGGT initialization weights](https://huggingface.co/lifuguan/IGGT_official/blob/main/iggt_checkpoint.pth)
 
@@ -99,7 +99,7 @@ CUDA_VISIBLE_DEVICES=0,1 torchrun --standalone --nproc-per-node=2 src/main.py \
   checkpointing.load=null wandb.mode=offline
 ```
 
-## Evaluation
+## 📊 Evaluation
 
 ### Novel-view RGB and semantics on ScanNet
 
