@@ -2,12 +2,12 @@
 
 # InstanceSplat: Instance-Aware Feed-Forward 3D Gaussian Splatting for Scene Understanding
 
-<img src="assets/readme/aaai-2027.svg" alt="AAAI 2027" width="144" height="30">
-
 Minchao Jiang<sup>1,2</sup>, Xiaoxuan Ma<sup>3</sup>, Shunyu Jia<sup>4</sup>, Haoru Wang<sup>5</sup>, Zhang Liang<sup>4</sup>, Wentao Zhu<sup>2</sup>
 
 <sup>1</sup>Shanghai Jiao Tong University &nbsp;&nbsp; <sup>2</sup>Eastern Institute of Technology, Ningbo<br>
 <sup>3</sup>Carnegie Mellon University &nbsp;&nbsp; <sup>4</sup>Xidian University &nbsp;&nbsp; <sup>5</sup>Peking University
+
+<img src="assets/readme/aaai-2027.svg" alt="AAAI 2027" width="144" height="30">
 
 [Paper](https://arxiv.org/abs/2608.07144) · [Project Page](https://jamchaos.github.io/InsSplat/) · [Checkpoint](https://huggingface.co/Chaos620/anysplat-experiment-checkpoints) · [Interactive Demo](https://jamchaos.github.io/InsSplat/#instance-demo-mount) · [BibTeX](#citation)
 
