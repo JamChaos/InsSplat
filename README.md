@@ -2,7 +2,7 @@
 
 # InstanceSplat: Instance-Aware Feed-Forward 3D Gaussian Splatting for Scene Understanding
 
-**AAAI 2027**
+<img src="assets/readme/aaai-2027.svg" alt="AAAI 2027" width="144" height="30">
 
 Minchao Jiang<sup>1,2</sup>, Xiaoxuan Ma<sup>3</sup>, Shunyu Jia<sup>4</sup>, Haoru Wang<sup>5</sup>, Zhang Liang<sup>4</sup>, Wentao Zhu<sup>2</sup>
 
