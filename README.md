@@ -2,6 +2,8 @@
 
 # InstanceSplat: Instance-Aware Feed-Forward 3D Gaussian Splatting for Scene Understanding
 
+**AAAI 2027**
+
 Minchao Jiang<sup>1,2</sup>, Xiaoxuan Ma<sup>3</sup>, Shunyu Jia<sup>4</sup>, Haoru Wang<sup>5</sup>, Zhang Liang<sup>4</sup>, Wentao Zhu<sup>2</sup>
 
 <sup>1</sup>Shanghai Jiao Tong University &nbsp;&nbsp; <sup>2</sup>Eastern Institute of Technology, Ningbo<br>
