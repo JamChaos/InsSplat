@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="InstanceSplat is an instance-aware feed-forward 3D Gaussian Splatting framework for reconstruction and scene understanding from pose-free multi-view images."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="InstanceSplat" />
+    <meta
+      property="og:description"
+      content="Instance-Aware Feed-Forward 3D Gaussian Splatting for Scene Understanding"
+    />
+    <meta property="og:image" content="assets/teaser.webp" />
+    <meta property="og:type" content="website" />
+    <title>InstanceSplat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --surface: #ffffff;
+        --ink: #363636;
+        --muted: #6b6b6b;
+        --line: #e5e5e5;
+        --line-strong: #d2d2d2;
+        --blue: #4f94cf;
+        --green: #2c7b5c;
+        --coral: #b64d3a;
+        --code: #363636;
+        --max-width: 960px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Sans", sans-serif;
+        letter-spacing: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      img {
+        display: block;
+        height: auto;
+        max-width: 100%;
+      }
+
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .container {
+        width: min(var(--max-width), calc(100% - 48px));
+        margin: 0 auto;
+      }
+
+      .site-header {
+        display: none;
+      }
+
+      .nav-shell {
+        min-height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+      }
+
+      .wordmark {
+        flex: 0 0 auto;
+        text-decoration: none;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .site-nav a {
+        padding: 8px 0;
+        text-decoration: none;
+      }
+
+      .site-nav a:hover,
+      .site-nav a:focus-visible {
+        color: var(--ink);
+      }
+
+      .hero {
+        padding: 46px 0 16px;
+        text-align: center;
+      }
+
+      .section-kicker {
+        margin: 0;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 760;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: clamp(36px, 4.8vw, 48px);
+        font-weight: 700;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+      }
+
+      .subtitle {
+        max-width: 900px;
+        margin: 16px auto 0;
+        font-family: "Noto Sans", sans-serif;
+        font-size: 22px;
+        line-height: 1.45;
+      }
+
+      .venue {
+        margin: 10px 0 0;
+        color: var(--green);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .authors {
+        margin: 16px 0 0;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .author-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 12px;
+      }
+
+      .author-name {
+        color: var(--ink);
+        font-weight: 670;
+      }
+
+      .author-name sup {
+        margin-left: 2px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .affiliations {
+        max-width: 920px;
+        margin: 8px auto 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .affiliations span {
+        display: inline-block;
+        margin: 0 8px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .action,
+      .copy-button {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 10px 18px;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 720;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .action.secondary {
+        border-color: var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .action:hover,
+      .copy-button:hover {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+      }
+
+      .action:focus-visible,
+      .copy-button:focus-visible,
+      .site-nav a:focus-visible,
+      .wordmark:focus-visible,
+      .footer-links a:focus-visible {
+        outline: 3px solid rgba(36, 94, 138, 0.3);
+        outline-offset: 3px;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.9;
+      }
+
+      .hero-figure {
+        max-width: 780px;
+        margin: 24px auto 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .hero-caption {
+        max-width: 780px;
+        margin: 14px auto 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+        text-align: justify;
+        text-justify: inter-word;
+      }
+
+      .tldr {
+        max-width: 960px;
+        margin: 42px auto 0;
+        font-family: "Noto Sans", sans-serif;
+        font-size: 20px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .tldr-label {
+        margin-right: 10px;
+        color: var(--green);
+        font-family: "Noto Sans", sans-serif;
+        font-size: 12px;
+        font-weight: 780;
+        text-transform: uppercase;
+      }
+
+      .hero-figure img {
+        width: 100%;
+        aspect-ratio: 2448 / 1108;
+        object-fit: contain;
+      }
+
+      figcaption {
+        padding: 14px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+        text-align: justify;
+        text-justify: inter-word;
+      }
+
+      .section {
+        padding: 40px 0;
+        scroll-margin-top: 64px;
+      }
+
+      .section + .section {
+        border-top: 1px solid var(--line);
+      }
+
+      #abstract {
+        background: #f6f6f6;
+      }
+
+      .localization-section {
+        background: #f6f6f6;
+      }
+
+      .section-heading {
+        max-width: 760px;
+        margin: 0 auto;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      .abstract-layout {
+        max-width: 763px;
+      }
+
+      .abstract-copy {
+        margin-top: 30px;
+        font-family: "Noto Sans", sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        text-align: justify;
+        text-justify: inter-word;
+      }
+
+      .abstract-copy p {
+        margin: 0;
+      }
+
+      .method-figure {
+        margin: 36px 0 0;
+      }
+
+      .method-figure img {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .method-figure img {
+        aspect-ratio: 3764 / 881;
+        object-fit: contain;
+      }
+
+      .localization-copy {
+        max-width: 620px;
+        margin: 22px auto 0;
+        font-size: 16px;
+        line-height: 1.65;
+        text-align: left;
+      }
+
+      .localization-figure {
+        max-width: 620px;
+        margin: 24px auto 0;
+      }
+
+      .experiment-subheading {
+        margin: 20px 0 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+      }
+
+      .localization-experiment {
+        margin-top: 58px;
+        padding-top: 34px;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .localization-experiment .experiment-subheading {
+        margin-top: 0;
+      }
+
+      .localization-figure img {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .render-experiment {
+        margin: 58px auto 0;
+        padding-top: 34px;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .render-experiment + .render-experiment {
+        margin-top: 46px;
+      }
+
+      .render-carousel {
+        margin: 58px auto 0;
+        padding-top: 34px;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .render-carousel-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .render-carousel-title h3 {
+        margin: 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .render-carousel-hint {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .render-carousel-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+
+      .carousel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid var(--line-strong);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .carousel-button:hover,
+      .carousel-button:focus-visible {
+        border-color: var(--green);
+        background: var(--green);
+        color: #fff;
+      }
+
+      .carousel-button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      .render-carousel-status {
+        min-width: 48px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .render-carousel-viewport {
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+
+      .render-carousel-viewport::-webkit-scrollbar {
+        display: none;
+      }
+
+      .render-carousel-track {
+        display: flex;
+        width: 100%;
+      }
+
+      .render-carousel-track > .render-experiment {
+        flex: 0 0 100%;
+        min-width: 100%;
+        margin: 0;
+        padding-top: 0;
+        border-top: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+
+      .render-carousel-track > .render-experiment + .render-experiment {
+        margin-top: 0;
+      }
+
+      .render-experiment-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .render-experiment-head h3 {
+        margin: 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .render-experiment-head p {
+        margin: 0;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+
+      .sync-button {
+        flex: 0 0 auto;
+        min-height: 34px;
+        margin-left: auto;
+        padding: 7px 13px;
+        border: 1px solid var(--green);
+        border-radius: 999px;
+        background: var(--green);
+        color: #fff;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sync-button:hover,
+      .sync-button:focus-visible {
+        border-color: var(--ink);
+        background: var(--ink);
+      }
+
+      .render-grid {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .render-card {
+        min-width: 0;
+        margin: 0;
+      }
+
+      .render-card video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border: 1px solid var(--line);
+        background: #202522;
+        object-fit: contain;
+      }
+
+      .render-card figcaption {
+        margin-top: 11px;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .render-card figcaption strong {
+        display: block;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .render-card figcaption span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+      }
+
+      .instance-demo {
+        margin: 56px auto 0;
+        padding-top: 34px;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .instance-demo-head h3 {
+        margin: 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .instance-demo-head p {
+        max-width: 760px;
+        margin: 9px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .instance-demo-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 226px;
+        gap: 24px;
+        align-items: start;
+        margin-top: 24px;
+      }
+
+      .instance-demo-viewer {
+        min-width: 0;
+      }
+
+      .instance-demo-canvas-shell {
+        position: relative;
+        overflow: hidden;
+        min-height: 520px;
+        aspect-ratio: 1 / 1;
+        border: 1px solid var(--line-strong);
+        background: #111716;
+      }
+
+      #instance-demo-mount {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        touch-action: none;
+      }
+
+      #instance-demo-mount canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+      }
+
+      #instance-demo-mount canvas:active {
+        cursor: grabbing;
+      }
+
+      .instance-demo-status {
+        position: absolute;
+        right: 12px;
+        bottom: 10px;
+        padding: 5px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        background: rgba(10, 15, 14, 0.72);
+        color: rgba(255, 255, 255, 0.86);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        pointer-events: none;
+      }
+
+      .instance-demo-help {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .instance-demo-controls {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--line);
+        background: var(--paper-soft);
+      }
+
+      .instance-demo-controls h4 {
+        margin: 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+
+      .instance-demo-scene-label {
+        display: block;
+        margin: 0 0 7px;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .instance-demo-scene-select {
+        width: 100%;
+        min-height: 36px;
+        padding: 7px 9px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .instance-demo-scene-select:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      .instance-demo-instance-heading {
+        margin-top: 17px !important;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .instance-demo-controls p {
+        margin: 6px 0 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .instance-demo-reset {
+        width: 100%;
+        min-height: 34px;
+        padding: 7px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .instance-demo-reset:hover,
+      .instance-demo-reset:focus-visible {
+        border-color: var(--green);
+        background: var(--green);
+        color: #fff;
+      }
+
+      .instance-demo-reset:disabled {
+        opacity: 0.45;
+        cursor: wait;
+      }
+
+      .instance-demo-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        max-height: 340px;
+        margin-top: 12px;
+        padding-right: 3px;
+        overflow-y: auto;
+      }
+
+      .instance-demo-button {
+        min-height: 31px;
+        padding: 6px 5px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .instance-demo-button:hover,
+      .instance-demo-button:focus-visible {
+        border-color: var(--green);
+      }
+
+      .instance-demo-button:disabled {
+        opacity: 0.45;
+        cursor: wait;
+      }
+
+      .instance-demo-button.is-hidden {
+        border-color: var(--green);
+        background: var(--green);
+        color: #fff;
+      }
+
+      .instance-demo-fallback {
+        padding: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .method-stages {
+        margin-top: 42px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .stage {
+        padding: 24px 30px 0 0;
+      }
+
+      .stage + .stage {
+        padding-left: 30px;
+        border-left: 1px solid var(--line);
+      }
+
+      .stage-number {
+        color: var(--coral);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .stage h3 {
+        margin: 12px 0 0;
+        font-family: "Google Sans", "Noto Sans", sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .stage p {
+        margin: 13px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+        text-align: justify;
+        text-justify: inter-word;
+      }
+
+      .citation-section {
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .citation-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 30px;
+      }
+
+      .citation-section .section-heading {
+        color: var(--ink);
+      }
+
+      .copy-button {
+        flex: 0 0 auto;
+        border-color: var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 28px 0 0;
+        padding: 22px 24px;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #f6f6f6;
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .site-footer {
+        background: #fff;
+      }
+
+      .footer-shell {
+        min-height: 104px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .footer-shell p {
+        margin: 0;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+      }
+
+      .footer-links a {
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+
+      @media (max-width: 820px) {
+        .container {
+          width: min(100% - 32px, 680px);
+        }
+
+        .site-nav {
+          max-width: 66vw;
+          gap: 18px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        .site-nav::-webkit-scrollbar {
+          display: none;
+        }
+
+        .hero {
+          padding: 44px 0 16px;
+        }
+
+        .hero-figure {
+          margin-top: 30px;
+        }
+
+        .section {
+          padding: 36px 0;
+        }
+
+        .method-stages {
+          grid-template-columns: 1fr;
+        }
+
+        .render-grid {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+
+        .render-carousel-toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .instance-demo-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .instance-demo-controls {
+          order: -1;
+        }
+
+        .instance-demo-canvas-shell {
+          min-height: 400px;
+        }
+
+        .render-experiment-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .stage,
+        .stage + .stage {
+          padding: 22px 0;
+          border-left: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .stage:last-child {
+          border-bottom: 0;
+        }
+
+        .citation-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .footer-shell {
+          align-items: flex-start;
+          flex-direction: column;
+          justify-content: center;
+          padding: 28px 0;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .instance-demo-canvas-shell {
+          min-height: 320px;
+        }
+
+        .nav-shell {
+          min-height: 62px;
+        }
+
+        .site-nav {
+          gap: 15px;
+          font-size: 12px;
+        }
+
+        .site-nav a:nth-child(3) {
+          display: none;
+        }
+
+        .hero {
+          padding-top: 38px;
+        }
+
+        h1 {
+          font-size: 36px;
+        }
+
+        .subtitle {
+          font-size: 18px;
+        }
+
+        .venue {
+          font-size: 16px;
+        }
+
+        .actions {
+          display: flex;
+        }
+
+        .action {
+          min-width: 150px;
+        }
+
+        .section-heading {
+          font-size: 28px;
+        }
+
+        .abstract-copy {
+          font-size: 16px;
+        }
+
+        .method-figure {
+          margin-top: 34px;
+          overflow-x: auto;
+        }
+
+        .render-experiment-head h3 {
+          font-size: 21px;
+        }
+
+        .render-carousel-title h3 {
+          font-size: 21px;
+        }
+
+        .method-figure img {
+          width: 860px;
+          max-width: none;
+        }
+
+        pre {
+          font-size: 11px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+    <script
+      src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-shell">
+        <a class="wordmark" href="#">InstanceSplat</a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#abstract">Abstract</a>
+          <a href="#method">Method</a>
+          <a href="#instance-localization">Experiments</a>
+          <a href="#citation">Citation</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="container hero" aria-labelledby="project-title">
+        <h1 id="project-title">InstanceSplat</h1>
+        <p class="subtitle">
+          Instance-Aware Feed-Forward 3D Gaussian Splatting for Scene
+          Understanding
+        </p>
+        <div class="authors">
+          <div class="author-list">
+            <span class="author-name">Minchao Jiang<sup>1,2</sup></span>
+            <span class="author-name">Xiaoxuan Ma<sup>3</sup></span>
+            <span class="author-name">Shunyu Jia<sup>4</sup></span>
+            <span class="author-name">Haoru Wang<sup>5</sup></span>
+            <span class="author-name">Zhang Liang<sup>4</sup></span>
+            <span class="author-name">Wentao Zhu<sup>2</sup></span>
+          </div>
+          <p class="affiliations">
+            <span><sup>1</sup> Shanghai Jiao Tong University</span>
+            <span><sup>2</sup> Eastern Institute of Technology, Ningbo</span>
+            <span><sup>3</sup> Carnegie Mellon University</span>
+            <br />
+            <span><sup>4</sup> Xidian University</span>
+            <span><sup>5</sup> Peking University</span>
+          </p>
+        </div>
+        <p class="venue">AAAI 2027</p>
+        <div class="actions" aria-label="Project resources">
+          <a
+            class="action secondary"
+            href="https://arxiv.org/abs/2608.07144"
+            target="_blank"
+            rel="noopener"
+          >
+            <i class="icon" data-lucide="file-text" aria-hidden="true"></i>
+            arXiv
+          </a>
+          <a
+            class="action"
+            href="https://github.com/JamChaos/InsSplat"
+            target="_blank"
+            rel="noopener"
+          >
+            <i class="icon" data-lucide="github" aria-hidden="true"></i>
+            Code
+          </a>
+        </div>
+
+        <p class="tldr">
+          <span class="tldr-label">TL;DR</span>
+          We propose an instance-aware feed-forward 3DGS method.
+        </p>
+
+        <figure class="hero-figure">
+          <img
+            src="assets/teaser.webp"
+            width="2448"
+            height="1108"
+            alt="InstanceSplat takes pose-free multi-view images and produces an instance-aware 3D Gaussian representation for reconstruction, instance segmentation, and open-vocabulary scene understanding."
+            fetchpriority="high"
+          />
+        </figure>
+        <p class="hero-caption">
+          Given pose-free multi-view images (a), InstanceSplat jointly predicts
+          explicit 3D Gaussians with compact instance and open-vocabulary
+          semantic features (b). Shared 3D geometry provides cross-view
+          consistency, while instance cues enhance boundary-aware 3DGS
+          reconstruction and semantic coherence. The resulting representation
+          supports novel-view synthesis (NVS), instance segmentation, and
+          open-vocabulary scene understanding (c).
+        </p>
+      </section>
+
+      <section id="abstract" class="section">
+        <div class="container abstract-layout">
+          <div>
+            <h2 class="section-heading">Abstract</h2>
+          </div>
+          <div class="abstract-copy">
+            <p>
+              Feed-forward 3D Gaussian Splatting (3DGS) enables efficient and
+              generalizable 3D reconstruction, but current feed-forward 3DGS
+              methods for scene understanding remain largely category-oriented.
+              In contrast, instance-aware 3DGS methods typically rely on
+              per-scene optimization and often decouple reconstruction from
+              instance and semantic learning, limiting reciprocal interactions
+              among them.
+              We present InstanceSplat, a unified feed-forward 3DGS framework
+              for generalizable 3D reconstruction and instance-aware scene
+              understanding from pose-free multi-view images. In a single
+              forward pass, InstanceSplat constructs an instance-aware Gaussian
+              representation that jointly encodes appearance, geometry, instance
+              identity, and language-aligned semantics. Shared 3D Gaussians
+              ground instance identities across views, producing renderable and
+              cross-view-consistent instance features.
+              To allow reconstruction and scene understanding to benefit from
+              each other, we further design an instance-centric learning strategy
+              that connects reconstruction, instance learning, and semantic
+              learning through shared instance structure. Specifically, instance
+              cues guide reconstruction, language-aligned semantics strengthen
+              the discrimination of confusing same-category instances, and
+              instance regions aggregate semantic evidence into coherent
+              object-level predictions.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="method" class="section">
+        <div class="container">
+          <h2 class="section-heading">Method</h2>
+
+          <figure class="method-figure">
+            <img
+              src="assets/pipeline.webp"
+              width="3764"
+              height="881"
+              alt="Overview of the InstanceSplat architecture, including the feed-forward backbone, 3D-consistent instance grounding, and instance-centric coupling."
+              loading="lazy"
+            />
+            <figcaption>
+              Given pose-free multi-view images, the feed-forward backbone
+              constructs an instance-aware Gaussian representation.
+              3D-consistent grounding and instance-centric coupling then connect
+              reconstruction with instance and semantic learning.
+            </figcaption>
+          </figure>
+
+          <div class="method-stages">
+            <article class="stage">
+              <span class="stage-number">01</span>
+              <h3>Instance-Aware Gaussian Representation</h3>
+              <p>
+                Each Gaussian carries appearance, geometry, an 8-dimensional
+                instance embedding, and a compact language-aligned semantic
+                feature. Confidence-aware voxelization merges redundant
+                primitives while preserving this shared structure.
+              </p>
+            </article>
+            <article class="stage">
+              <span class="stage-number">02</span>
+              <h3>3D-Consistent Instance Grounding</h3>
+              <p>
+                Differentiable feature rendering supervises shared Gaussians in
+                image space. Prototype-based contrastive learning promotes
+                compact instances, separates different objects, and aligns
+                identities across views.
+              </p>
+            </article>
+            <article class="stage">
+              <span class="stage-number">03</span>
+              <h3>Instance-Centric Coupling</h3>
+              <p>
+                Instance boundaries guide reconstruction, semantic similarity
+                emphasizes confusing same-category objects, and predicted
+                instance regions aggregate semantic evidence into coherent
+                object-level labels.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="instance-localization" class="section localization-section">
+        <div class="container">
+          <h2 class="section-heading">Experiment</h2>
+          <div class="render-carousel" aria-label="ScanNet++ novel-view rendering scenes">
+            <div class="render-carousel-toolbar">
+              <div class="render-carousel-title">
+                <h3>Novel-View Rendering</h3>
+                <p class="render-carousel-hint">Swipe left or right to compare scenes.</p>
+              </div>
+              <div class="render-carousel-controls" aria-label="Scene carousel controls">
+                <button class="carousel-button carousel-button-prev" type="button" aria-label="Previous scene">&#8592;</button>
+                <span class="render-carousel-status" aria-live="polite">1 / 5</span>
+                <button class="carousel-button carousel-button-next" type="button" aria-label="Next scene">&#8594;</button>
+              </div>
+            </div>
+            <div class="render-carousel-viewport">
+              <div class="render-carousel-track">
+          <div class="render-experiment">
+            <div class="render-experiment-head">
+              <p>ScanNet++ scene 0a76e06478</p>
+            </div>
+            <div class="render-grid">
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0a76e06478-rgb.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="RGB novel-view rendering for ScanNet++ scene 0a76e06478"
+                ></video>
+                <figcaption>
+                  <strong>RGB</strong>
+                  <span>Rendered appearance from novel camera views.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0a76e06478-depth.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Depth novel-view rendering for ScanNet++ scene 0a76e06478"
+                ></video>
+                <figcaption>
+                  <strong>Depth</strong>
+                  <span>Predicted geometry rendered along the same view path.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0a76e06478-instance-features.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Instance feature rendering for ScanNet++ scene 0a76e06478"
+                ></video>
+                <figcaption>
+                  <strong>Instance features</strong>
+                  <span>PCA visualization of the rendered instance embedding.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="render-experiment">
+            <div class="render-experiment-head">
+              <p>ScanNet++ scene 0b0bb941b7</p>
+            </div>
+            <div class="render-grid">
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0b0bb941b7-rgb.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="RGB novel-view rendering for ScanNet++ scene 0b0bb941b7"
+                ></video>
+                <figcaption>
+                  <strong>RGB</strong>
+                  <span>Rendered appearance from novel camera views.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0b0bb941b7-depth.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Depth novel-view rendering for ScanNet++ scene 0b0bb941b7"
+                ></video>
+                <figcaption>
+                  <strong>Depth</strong>
+                  <span>Predicted geometry rendered along the same view path.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0b0bb941b7-instance-features.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Instance feature rendering for ScanNet++ scene 0b0bb941b7"
+                ></video>
+                <figcaption>
+                  <strong>Instance features</strong>
+                  <span>PCA visualization of the rendered instance embedding.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="render-experiment">
+            <div class="render-experiment-head">
+              <p>ScanNet++ scene 0d2ee665be</p>
+            </div>
+            <div class="render-grid">
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0d2ee665be-rgb.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="RGB novel-view rendering for ScanNet++ scene 0d2ee665be"
+                ></video>
+                <figcaption>
+                  <strong>RGB</strong>
+                  <span>Rendered appearance from novel camera views.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0d2ee665be-depth.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Depth novel-view rendering for ScanNet++ scene 0d2ee665be"
+                ></video>
+                <figcaption>
+                  <strong>Depth</strong>
+                  <span>Predicted geometry rendered along the same view path.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0d2ee665be-instance-features.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Instance feature rendering for ScanNet++ scene 0d2ee665be"
+                ></video>
+                <figcaption>
+                  <strong>Instance features</strong>
+                  <span>PCA visualization of the rendered instance embedding.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="render-experiment">
+            <div class="render-experiment-head">
+              <p>ScanNet++ scene 0e28968c1f</p>
+            </div>
+            <div class="render-grid">
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0e28968c1f-rgb.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="RGB novel-view rendering for ScanNet++ scene 0e28968c1f"
+                ></video>
+                <figcaption>
+                  <strong>RGB</strong>
+                  <span>Rendered appearance from novel camera views.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0e28968c1f-depth.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Depth novel-view rendering for ScanNet++ scene 0e28968c1f"
+                ></video>
+                <figcaption>
+                  <strong>Depth</strong>
+                  <span>Predicted geometry rendered along the same view path.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/scannetpp_0e28968c1f-instance-features.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Instance feature rendering for ScanNet++ scene 0e28968c1f"
+                ></video>
+                <figcaption>
+                  <strong>Instance features</strong>
+                  <span>PCA visualization of the rendered instance embedding.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="render-experiment">
+            <div class="render-experiment-head">
+              <p>ScanNet++ scene 0f0191b10b</p>
+            </div>
+            <div class="render-grid">
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/0f0191b10b_new-rgb.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="RGB novel-view rendering for ScanNet++ scene 0f0191b10b"
+                ></video>
+                <figcaption>
+                  <strong>RGB</strong>
+                  <span>Rendered appearance from novel camera views.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/0f0191b10b_new-depth.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Depth novel-view rendering for ScanNet++ scene 0f0191b10b"
+                ></video>
+                <figcaption>
+                  <strong>Depth</strong>
+                  <span>Predicted geometry rendered along the same view path.</span>
+                </figcaption>
+              </figure>
+              <figure class="render-card">
+                <video
+                  src="assets/experiments/0f0191b10b_new-instance-features.mp4"
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="metadata"
+                  aria-label="Instance feature rendering for ScanNet++ scene 0f0191b10b"
+                ></video>
+                <figcaption>
+                  <strong>Instance features</strong>
+                  <span>PCA visualization of the rendered instance embedding.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="instance-demo" aria-label="Interactive instance Gaussian demo">
+            <div class="instance-demo-head">
+              <h3>Interactive Instance Removal</h3>
+              <p>
+                Click an instance to hide or restore its full Gaussian group, and drag the scene to orbit.
+              </p>
+            </div>
+            <div class="instance-demo-layout">
+              <div class="instance-demo-viewer">
+                <div class="instance-demo-canvas-shell">
+                  <div
+                    id="instance-demo-mount"
+                    aria-label="Interactive full Gaussian splat scene with per-instance visibility controls"
+                  ></div>
+                  <span class="instance-demo-status" id="instance-demo-status" aria-live="polite">Loading full Gaussian scene...</span>
+                </div>
+                <p class="instance-demo-help">Drag to orbit · scroll to zoom · click an instance button to hide or restore that complete Gaussian group.</p>
+              </div>
+              <aside class="instance-demo-controls">
+                <label class="instance-demo-scene-label" for="instance-demo-scene-select">Scene</label>
+                <select class="instance-demo-scene-select" id="instance-demo-scene-select">
+                  <option value="batch144">Scene 1</option>
+                  <option value="scannetpp_0a7cc12c0e">Scene 2</option>
+                </select>
+                <p><strong>More interactive demos are available in this menu.</strong></p>
+                <h4 class="instance-demo-instance-heading">Instances</h4>
+                <p>Each button toggles one independently loaded Gaussian instance.</p>
+                <button class="instance-demo-reset" id="instance-demo-reset" type="button">Show all instances</button>
+                <div class="instance-demo-buttons" id="instance-demo-buttons" role="group" aria-label="Instance visibility controls"></div>
+              </aside>
+            </div>
+          </div>
+
+          <div class="localization-experiment">
+            <h3 class="experiment-subheading">Open-Vocabulary Instance-Level 3D Localization</h3>
+            <p class="localization-copy">
+              Text queries match semantic prototypes to clustered 3D Gaussian groups,
+              which are highlighted in red.
+            </p>
+            <figure class="localization-figure">
+              <img
+                src="assets/instance-localization.webp"
+                width="2658"
+                height="2425"
+                alt="Open-vocabulary instance-level 3D localization results. Text queries identify complete Gaussian groups highlighted in red across several reconstructed indoor scenes."
+                loading="lazy"
+              />
+              <figcaption>
+                Open-vocabulary instance-level 3D localization on ScanNet. Text
+                queries retrieve the corresponding 3D Gaussian groups, highlighted
+                in red.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="citation" class="section citation-section">
+        <div class="container">
+          <div class="citation-head">
+            <div>
+              <p class="section-kicker">Reference</p>
+              <h2 class="section-heading">Citation</h2>
+            </div>
+            <button class="copy-button" id="copy-bibtex" type="button">
+              <i class="icon" data-lucide="copy" aria-hidden="true"></i>
+              <span>Copy BibTeX</span>
+            </button>
+          </div>
+          <pre id="bibtex"><code>@misc{jiang2026instancesplat,
+  title  = {InstanceSplat: Instance-Aware Feed-Forward 3D Gaussian
+            Splatting for Scene Understanding},
+  author = {Minchao Jiang and Xiaoxuan Ma and Shunyu Jia and Haoru Wang
+            and Zhang Liang and Wentao Zhu},
+  journal = {arXiv preprint arXiv:2608.07144},
+  year   = {2026}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-shell">
+        <p>InstanceSplat &middot; Project page</p>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="https://github.com/JamChaos/InsSplat">Code</a>
+          <a href="#">Back to top</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+
+        const copyButton = document.getElementById("copy-bibtex");
+        const buttonLabel = copyButton.querySelector("span");
+        const bibtex = document.getElementById("bibtex").innerText;
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(bibtex);
+          } catch (error) {
+            const textarea = document.createElement("textarea");
+            textarea.value = bibtex;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            textarea.remove();
+          }
+
+          buttonLabel.textContent = "Copied";
+          window.setTimeout(() => {
+            buttonLabel.textContent = "Copy BibTeX";
+          }, 1600);
+        });
+
+        document.querySelectorAll(".render-experiment").forEach((experiment) => {
+          const videos = [...experiment.querySelectorAll("video")];
+          const heading = experiment.querySelector(".render-experiment-head");
+          if (!heading || videos.length !== 3) {
+            return;
+          }
+
+          const syncButton = document.createElement("button");
+          syncButton.className = "sync-button";
+          syncButton.type = "button";
+          syncButton.textContent = "Play scene";
+          syncButton.setAttribute("aria-pressed", "false");
+          heading.appendChild(syncButton);
+
+          let isSyncing = false;
+          let referenceVideo = videos[0];
+          const programmaticSeeks = new WeakSet();
+
+          const updateButton = (isPlaying) => {
+            syncButton.textContent = isPlaying ? "Pause scene" : "Play scene";
+            syncButton.setAttribute("aria-pressed", String(isPlaying));
+          };
+
+          const alignVideos = (source, threshold = 0.05) => {
+            const alignedTime = Number.isFinite(source.currentTime)
+              ? source.currentTime
+              : 0;
+            videos.forEach((video) => {
+              if (video !== source && Math.abs(video.currentTime - alignedTime) > threshold) {
+                programmaticSeeks.add(video);
+                video.currentTime = alignedTime;
+              }
+            });
+          };
+
+          const playScene = async (source = referenceVideo) => {
+            referenceVideo = source;
+            isSyncing = true;
+            alignVideos(referenceVideo);
+            const results = await Promise.allSettled(
+              videos.map((video) => video.play()),
+            );
+            const didStart = results.every((result) => result.status === "fulfilled");
+            if (!didStart) {
+              videos.forEach((video) => video.pause());
+            }
+            updateButton(didStart);
+            isSyncing = false;
+          };
+
+          const pauseScene = () => {
+            isSyncing = true;
+            videos.forEach((video) => video.pause());
+            updateButton(false);
+            isSyncing = false;
+          };
+
+          syncButton.addEventListener("click", () => {
+            if (videos.some((video) => !video.paused)) {
+              pauseScene();
+            } else {
+              void playScene();
+            }
+          });
+
+          videos.forEach((video) => {
+            video.addEventListener("play", () => {
+              if (!isSyncing) {
+                void playScene(video);
+              }
+            });
+
+            video.addEventListener("pause", () => {
+              if (!isSyncing) {
+                pauseScene();
+              }
+            });
+
+            video.addEventListener("seeked", () => {
+              if (programmaticSeeks.delete(video) || isSyncing) {
+                return;
+              }
+              referenceVideo = video;
+              isSyncing = true;
+              alignVideos(video);
+              isSyncing = false;
+            });
+
+            video.addEventListener("ratechange", () => {
+              if (isSyncing) {
+                return;
+              }
+              isSyncing = true;
+              videos.forEach((item) => {
+                item.playbackRate = video.playbackRate;
+              });
+              isSyncing = false;
+            });
+
+            video.addEventListener("timeupdate", () => {
+              if (!isSyncing && video === referenceVideo && !video.paused) {
+                isSyncing = true;
+                alignVideos(video, 0.12);
+                isSyncing = false;
+              }
+            });
+          });
+        });
+
+        const carousel = document.querySelector(".render-carousel");
+        if (carousel) {
+          const viewport = carousel.querySelector(".render-carousel-viewport");
+          const slides = [...carousel.querySelectorAll(".render-carousel-track > .render-experiment")];
+          const previousButton = carousel.querySelector(".carousel-button-prev");
+          const nextButton = carousel.querySelector(".carousel-button-next");
+          const status = carousel.querySelector(".render-carousel-status");
+          let activeIndex = 0;
+          let scrollTimer;
+
+          const updateCarousel = (nextIndex, behavior = "smooth") => {
+            activeIndex = Math.max(0, Math.min(nextIndex, slides.length - 1));
+            viewport.scrollTo({
+              left: activeIndex * viewport.clientWidth,
+              behavior,
+            });
+            previousButton.disabled = activeIndex === 0;
+            nextButton.disabled = activeIndex === slides.length - 1;
+            status.textContent = `${activeIndex + 1} / ${slides.length}`;
+
+            slides.forEach((slide, index) => {
+              if (index !== activeIndex) {
+                slide.querySelectorAll("video").forEach((video) => video.pause());
+              }
+            });
+          };
+
+          const updateFromScroll = () => {
+            const index = Math.round(viewport.scrollLeft / viewport.clientWidth);
+            if (index !== activeIndex) {
+              updateCarousel(index, "auto");
+            }
+          };
+
+          previousButton.addEventListener("click", () => {
+            updateCarousel(activeIndex - 1);
+          });
+
+          nextButton.addEventListener("click", () => {
+            updateCarousel(activeIndex + 1);
+          });
+
+          viewport.addEventListener("scroll", () => {
+            window.clearTimeout(scrollTimer);
+            scrollTimer = window.setTimeout(updateFromScroll, 80);
+          }, { passive: true });
+
+          window.addEventListener("resize", () => {
+            updateCarousel(activeIndex, "auto");
+          });
+
+          updateCarousel(0, "auto");
+        }
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js"
+        }
+      }
+    </script>
+    <script type="module">
+      (async () => {
+        const mount = document.getElementById("instance-demo-mount");
+        const shell = document.querySelector(".instance-demo-canvas-shell");
+        const status = document.getElementById("instance-demo-status");
+        const buttonPanel = document.getElementById("instance-demo-buttons");
+        const resetButton = document.getElementById("instance-demo-reset");
+        const sceneSelect = document.getElementById("instance-demo-scene-select");
+        if (!mount || !shell || !status || !buttonPanel || !resetButton || !sceneSelect) {
+          return;
+        }
+
+        const sceneConfigs = {
+          batch144: {
+            label: "Scene 1",
+            base: "assets/instance-demo/batch144_idx0_split_remote/",
+            expectedInstances: 13,
+            rotation: [
+              -0.9384464449790052,
+              -0.005858753484949367,
+              0,
+              0.3453750785940841,
+            ],
+            position: [
+              -0.005405989571857617,
+              -0.6742805799413311,
+              0.9737374014503439,
+            ],
+            cameraPosition: [0, -1.45, 0.48],
+            cameraLookAt: [0, 0, 0.315],
+          },
+          scannetpp_0a7cc12c0e: {
+            label: "Scene 2",
+            base: "assets/instance-demo/scannetpp_0a7cc12c0e_merged/",
+            expectedInstances: 8,
+            rotation: [
+              -0.8392353773013319,
+              -0.04809429298599967,
+              0,
+              0.5416372591209622,
+            ],
+            position: [
+              -0.04568188414475627,
+              -1.0308439795983397,
+              0.6391752068094424,
+            ],
+            cameraPosition: [0, -2.35, 0.58],
+            cameraLookAt: [0, 0, 0.34],
+          },
+        };
+
+        const hiddenScenes = new Set();
+        let viewer = null;
+        let manifest = null;
+        let currentConfig = null;
+        let viewerStarted = false;
+
+        const showFallback = (message) => {
+          status.textContent = message;
+          const fallback = document.createElement("p");
+          fallback.className = "instance-demo-fallback";
+          fallback.textContent = message;
+          mount.replaceChildren(fallback);
+        };
+
+        const instanceName = (index) => "Instance " + (index + 1);
+
+        const setCamera = (config) => {
+          viewer.camera.position.fromArray(config.cameraPosition);
+          viewer.camera.up.set(0, 0, 1);
+          if (viewer.controls) {
+            viewer.controls.target.fromArray(config.cameraLookAt);
+            viewer.controls.update();
+            viewer.camera.lookAt(viewer.controls.target);
+          }
+        };
+
+        const updateVisibilityUI = () => {
+          if (!manifest || !currentConfig) {
+            return;
+          }
+          const totalGaussians = manifest.num_gaussians_after_removed_labels;
+          const visibleCount = manifest.instances.length - hiddenScenes.size;
+          status.textContent =
+            currentConfig.label +
+            " · " +
+            totalGaussians.toLocaleString() +
+            " Gaussians · " +
+            visibleCount +
+            " / " +
+            manifest.instances.length +
+            " instances visible";
+
+          buttonPanel.querySelectorAll("button[data-scene-index]").forEach((button) => {
+            const sceneIndex = Number(button.dataset.sceneIndex);
+            const hidden = hiddenScenes.has(sceneIndex);
+            button.classList.toggle("is-hidden", hidden);
+            button.setAttribute("aria-pressed", String(hidden));
+            button.title = (hidden ? "Show " : "Hide ") + button.dataset.instanceName;
+          });
+        };
+
+        const buildInstanceButtons = () => {
+          buttonPanel.replaceChildren();
+          manifest.instances.forEach((item, index) => {
+            const label = instanceName(index);
+            const button = document.createElement("button");
+            button.className = "instance-demo-button";
+            button.type = "button";
+            button.disabled = true;
+            button.dataset.sceneIndex = String(index);
+            button.dataset.instanceName = label;
+            button.textContent = label;
+            button.setAttribute("aria-pressed", "false");
+            button.title = "Loading " + label;
+            button.addEventListener("click", () => {
+              const splatScene = viewer.getSplatScene(index);
+              if (!splatScene) {
+                return;
+              }
+              const shouldHide = !hiddenScenes.has(index);
+              splatScene.visible = !shouldHide;
+              if (shouldHide) {
+                hiddenScenes.add(index);
+              } else {
+                hiddenScenes.delete(index);
+              }
+              updateVisibilityUI();
+            });
+            buttonPanel.appendChild(button);
+          });
+        };
+
+        const loadScene = async (sceneKey) => {
+          const config = sceneConfigs[sceneKey];
+          if (!config) {
+            return;
+          }
+
+          sceneSelect.disabled = true;
+          resetButton.disabled = true;
+          buttonPanel.querySelectorAll("button").forEach((button) => {
+            button.disabled = true;
+          });
+          hiddenScenes.clear();
+          manifest = null;
+          currentConfig = config;
+          status.textContent = "Loading " + config.label + "...";
+
+          try {
+            const sceneCount = viewer.getSceneCount();
+            if (sceneCount > 0) {
+              status.textContent = "Switching to " + config.label + "...";
+              await viewer.removeSplatScenes(
+                Array.from({ length: sceneCount }, (item, index) => index),
+                false,
+              );
+            }
+
+            setCamera(config);
+            const manifestResponse = await fetch(
+              config.base + "instance_manifest.json",
+              { cache: "no-cache" },
+            );
+            if (!manifestResponse.ok) {
+              throw new Error(
+                "Instance manifest request failed: " + manifestResponse.status,
+              );
+            }
+
+            manifest = await manifestResponse.json();
+            if (
+              !Array.isArray(manifest.instances) ||
+              manifest.instances.length !== config.expectedInstances
+            ) {
+              throw new Error(
+                "Expected " + config.expectedInstances + " Gaussian instance files",
+              );
+            }
+            buildInstanceButtons();
+
+            const splatScenes = manifest.instances.map((item) => ({
+              path: config.base + item.file,
+              splatAlphaRemovalThreshold: 0,
+              progressiveLoad: false,
+              rotation: config.rotation,
+              position: config.position,
+            }));
+            await viewer.addSplatScenes(
+              splatScenes,
+              false,
+              (percent) => {
+                const progress = Number.isFinite(percent) ? Math.round(percent) : 0;
+                status.textContent =
+                  "Loading " + config.label + " · " + progress + "%";
+              },
+            );
+
+            setCamera(config);
+            if (!viewerStarted) {
+              viewer.start();
+              viewerStarted = true;
+            }
+            buttonPanel.querySelectorAll("button").forEach((button) => {
+              button.disabled = false;
+            });
+            resetButton.disabled = false;
+            sceneSelect.disabled = false;
+            updateVisibilityUI();
+          } catch (error) {
+            console.error("Interactive Gaussian splat scene failed", error);
+            status.textContent = config.label + " could not be loaded.";
+            sceneSelect.disabled = false;
+            resetButton.disabled = true;
+          }
+        };
+
+        try {
+          const GaussianSplats3D = await import(
+            "@mkkellogg/gaussian-splats-3d"
+          );
+          const initialConfig = sceneConfigs[sceneSelect.value];
+          viewer = new GaussianSplats3D.Viewer({
+            rootElement: mount,
+            sharedMemoryForWorkers: false,
+            dynamicScene: true,
+            useBuiltInControls: true,
+            cameraUp: [0, 0, 1],
+            initialCameraPosition: initialConfig.cameraPosition,
+            initialCameraLookAt: initialConfig.cameraLookAt,
+            sphericalHarmonicsDegree: 0,
+            enableOptionalEffects: true,
+            antialiased: false,
+          });
+
+          resetButton.addEventListener("click", () => {
+            if (!manifest) {
+              return;
+            }
+            manifest.instances.forEach((item, index) => {
+              const splatScene = viewer.getSplatScene(index);
+              if (splatScene) {
+                splatScene.visible = true;
+              }
+            });
+            hiddenScenes.clear();
+            updateVisibilityUI();
+          });
+
+          sceneSelect.addEventListener("change", () => {
+            loadScene(sceneSelect.value);
+          });
+
+          await loadScene(sceneSelect.value);
+          window.addEventListener("pagehide", () => {
+            if (viewer) {
+              viewer.stop();
+            }
+          }, { once: true });
+        } catch (error) {
+          console.error("Interactive Gaussian splat viewer failed", error);
+          showFallback("The full Gaussian splat viewer could not be loaded in this browser.");
+        }
+      })();
+    </script>
+  </body>
+</html>
