@@ -1,0 +1,139 @@
+# @package _global_
+
+defaults:
+  - /dataset@_group_.scannetpp: scannetpp
+  # - /dataset@_group_.scannet: scannet
+  - /dataset@_group_.re10k: re10k
+  - override /model/encoder: anysplat
+  - override /model/encoder/backbone: croco
+  - override /loss: [mse, lpips, depth_consis] # ablate: opacity loss
+
+wandb:
+  name: debug_pure3dgs_1e-4
+  tags: [multidataset, 448x448]
+  mode: online
+  
+model:
+  encoder:
+    gs_params_head_type: dpt_gs
+    pose_free: true
+    intrinsics_embed_loc: encoder
+    intrinsics_embed_type: token
+    pretrained_weights: ''
+    voxel_size: 0.002
+    pred_pose: true
+    anchor_feat_dim: 128
+    gs_prune: false # ablate: opacity loss
+    pred_head_type: point #depth
+    freeze_backbone: false
+    freeze_head_type: feature
+    distill: true
+    render_conf: false
+    conf_threshold: 0.1
+    freeze_module: patch_embed
+    voxelize: true
+    intermediate_layer_idx: [4, 11, 17, 23]
+
+dataset:
+  scannetpp:
+    input_image_shape: [224, 448]
+    view_sampler:
+      num_context_views: 12  #24 12
+      num_target_views: 2
+      min_distance_between_context_views: 128
+      max_distance_between_context_views: 512
+      max_img_per_gpu: 12 # 12 keep the same as num_context_views
+    avg_pose: false
+    intr_augment: true
+    normalize_by_pts3d: false
+    rescale_to_1cube: false
+
+  # scannet:
+  #   input_image_shape: [224, 448]
+  #   view_sampler:
+  #     num_context_views: 12  #24 12
+  #     num_target_views: 2
+  #     min_distance_between_context_views: 128
+  #     max_distance_between_context_views: 512
+  #     max_img_per_gpu: 12 # 12 keep the same as num_context_views
+  #   avg_pose: false
+  #   intr_augment: true
+  #   normalize_by_pts3d: false
+  #   rescale_to_1cube: false
+
+  re10k:
+    input_image_shape: [224,350] #[224, 448]
+    view_sampler:
+      num_context_views: 12
+      num_target_views: 2
+      min_distance_between_context_views: 11  # Some scenes have relatively few frames, so keep this consistent with the training context-view setup
+      max_distance_between_context_views: 64
+      max_img_per_gpu: 12
+      min_gap_multiplier: 3
+      max_gap_multiplier: 5
+    avg_pose: false
+    intr_augment: true
+    normalize_by_pts3d: false
+    rescale_to_1cube: false
+  
+
+optimizer:
+  lr: 1e-4 #2e-4  1e-4
+  warm_up_steps: 1000
+  backbone_lr_multiplier: 0.1
+
+data_loader:
+  train:
+    batch_size: 1 # not used here
+    
+trainer:
+  max_steps: 30000 #60000 #30000
+  val_check_interval: 500 #1000 #500
+  num_nodes: 1
+  accumulate_grad_batches: 1
+  precision: bf16-mixed  #"32"
+
+checkpointing:
+  load: null 
+  every_n_train_steps: 500 
+  save_weights_only: false
+  save_top_k: 5
+  
+train:
+  pose_loss_alpha: 1.0
+  pose_loss_delta: 1.0
+  cxt_depth_weight: 0.0 # depth from Depth Anything
+  weight_pose: 10.0
+  weight_depth: 1.0 # 0.0 felt inaccurate; still better to use depth
+  weight_point: 10.0
+  weight_normal: 0.0
+
+  weight_part: 0.0 
+
+  weight_contrastive: 0.01
+  ignore_label: 0
+  margin: 1.0      # M
+  lambda_pull: 2.0 # coeff for same instance
+  lambda_push: 1.0 # coeff for diff instance
+  lambda_cross_view: 2.0 # coeff for cross-view consistency
+  delta_pull: 0.25
+  delta_push: 1.0
+  delta_cross_view: 0.5
+  min_instance_pixels: 50
+
+hydra:
+  job:
+    chdir: False
+  run:
+    dir: output/exp_${wandb.name}/${now:%Y-%m-%d_%H-%M-%S}
+
+loss:
+  mse:
+    conf: false
+  lpips:
+    conf: false
+  depth_consis:
+    weight: 0.1  #0.5
+    loss_type: MSE
+
+

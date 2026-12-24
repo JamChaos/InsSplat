@@ -1,0 +1,46 @@
+# @package _global_
+
+defaults:
+  - scannetpp
+  - _self_
+
+wandb:
+  name: anysplat_dense_panoptic_lseg64_boundary_scale
+  tags: [scannetpp, dense-instance, open-vocabulary, lseg, boundary-scale]
+
+model:
+  encoder:
+    use_semantic_head: true
+    semantic_dim: 64
+    semantic_teacher_dim: 512
+    semantic_teacher_checkpoint: /code/Uni3R/checkpoints/pretrained_models/demo_e200.ckpt
+    semantic_teacher_python_paths: [/code/Uni3R]
+    semantic_teacher_chunk_size: 2
+    # Uni3R-style residual comes from the Gaussian DPT head, never PartHead.
+    semantic_use_gaussian_residual: true
+    use_boundary_gate: true
+    # Main experiment: boundary-aware task scale only. Keep the old feature
+    # numerator/denominator gate available as a separate ablation.
+    boundary_use_feature_gate: false
+    boundary_use_scale_gate: true
+    boundary_gate_min: 0.05
+    boundary_instance_power: 2.0
+    boundary_semantic_power: 1.0
+    boundary_scale_rgb_min: 0.90
+    boundary_scale_instance_min: 0.50
+    boundary_scale_semantic_min: 0.70
+    # Interior regions can use coarser instance/semantic splats, while RGB
+    # keeps the original fine-grained scale.
+    boundary_scale_rgb_max: 1.00
+    boundary_scale_instance_max: 1.25
+    boundary_scale_semantic_max: 1.15
+    boundary_scale_rgb_power: 1.0
+    boundary_scale_instance_power: 2.0
+    boundary_scale_semantic_power: 1.0
+
+train:
+  weight_semantic: 0.02
+  weight_boundary: 0.05
+  boundary_width: 2
+  semantic_hard_negative_weight: 2.0
+  semantic_similarity_threshold: 0.5

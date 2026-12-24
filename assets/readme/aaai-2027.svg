@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="30" viewBox="0 0 144 30">
+  <title>AAAI 2027</title>
+  <style>
+    text { fill: #2c7b5c; }
+    @media (prefers-color-scheme: dark) { text { fill: #69b88e; } }
+  </style>
+  <text x="72" y="23" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="22" font-weight="700">AAAI 2027</text>
+</svg>
